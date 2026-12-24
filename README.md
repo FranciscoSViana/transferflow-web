@@ -5,8 +5,8 @@ financeiras, desenvolvida como parte de uma avaliação técnica
 de desenvolvimento de software.
 
 O frontend integra-se à API REST TransferFlow, responsável
-pelo processamento das regras financeiras, cálculo das taxas
-e armazenamento dos agendamentos.
+pelas regras financeiras, cálculo das taxas e armazenamento
+dos agendamentos.
 
 ## Repositórios
 
@@ -19,23 +19,22 @@ e armazenamento dos agendamentos.
 
 ### Agendamento de transferências
 
-- Informar conta de origem e conta de destino.
+- Informar contas de origem e destino.
 - Informar o valor da transferência.
 - Selecionar a data da transferência.
 - Validar os dados informados.
-- Simular a taxa financeira antes da confirmação.
+- Simular a taxa financeira.
 - Apresentar o valor total da operação.
 - Confirmar o agendamento.
-- Apresentar os dados do agendamento registrado.
+- Apresentar o comprovante do agendamento.
 - Tratar falhas de comunicação e validação.
 
 ### Extrato de transferências
 
-- Consultar todos os agendamentos registrados.
+- Consultar todos os agendamentos.
 - Apresentar indicadores financeiros consolidados.
 - Pesquisar por identificador ou número de conta.
-- Ordenar os registros.
-- Paginar os resultados.
+- Ordenar e paginar os registros.
 - Atualizar os dados.
 - Acessar os detalhes de uma transferência.
 - Apresentar estados de carregamento, erro e lista vazia.
@@ -43,15 +42,13 @@ e armazenamento dos agendamentos.
 ### Detalhes da transferência
 
 - Consultar uma transferência pelo identificador.
-- Apresentar as contas de origem e destino.
-- Apresentar o valor da transferência.
-- Apresentar a taxa financeira registrada.
-- Apresentar o valor total.
-- Apresentar as datas de agendamento e transferência.
+- Apresentar contas de origem e destino.
+- Apresentar valor, taxa e total.
+- Apresentar datas de agendamento e transferência.
 - Tratar identificadores inválidos.
 - Tratar transferências inexistentes.
-- Permitir retornar ao extrato.
-- Permitir iniciar um novo agendamento.
+- Retornar ao extrato.
+- Iniciar um novo agendamento.
 
 ## Tecnologias
 
@@ -68,9 +65,12 @@ e armazenamento dos agendamentos.
 | Vitest | 4.1.12 |
 | lossless-json | 4.3.4 |
 | SCSS | Estilização |
+| Docker | Containerização |
+| Nginx | Servidor web e proxy reverso |
+| GitHub Actions | Integração contínua |
 
-As versões exatas das dependências são controladas pelo
-arquivo package-lock.json.
+As versões exatas das dependências JavaScript são
+controladas pelo arquivo package-lock.json.
 
 ## Arquitetura
 
@@ -81,15 +81,7 @@ por funcionalidades e responsabilidades.
 src/
 ├── app/
 │   ├── core/
-│   │   ├── interceptors/
-│   │   ├── models/
-│   │   └── services/
 │   ├── shared/
-│   │   ├── components/
-│   │   ├── material/
-│   │   ├── models/
-│   │   ├── services/
-│   │   └── validators/
 │   ├── layout/
 │   ├── features/
 │   │   ├── transfers/
@@ -108,130 +100,28 @@ src/
 └── styles.scss
 ```
 
-A estrutura acima representa a organização lógica
-dos principais módulos da aplicação.
+### Principais decisões
 
-### Core
-
-Responsável pela infraestrutura compartilhada,
-tratamento de erros, interceptadores HTTP e serviços
-de uso global.
-
-### Shared
-
-Responsável pelos componentes reutilizáveis,
-validadores, modelos, serviços utilitários e integração
-com Angular Material.
-
-### Layout
-
-Responsável pela estrutura visual da aplicação,
-cabeçalho, rodapé e navegação.
-
-### Features
-
-Responsável pelas funcionalidades de negócio.
-
-Os módulos de funcionalidades são carregados sob demanda
-por meio de lazy loading.
-
-## Decisões arquiteturais
-
-### Organização modular
-
-A aplicação utiliza NgModules para organizar as
-funcionalidades e delimitar suas responsabilidades.
-
-### Lazy loading
-
-Os módulos de funcionalidades são carregados sob demanda,
-reduzindo o tamanho do bundle inicial.
-
-O provider de internacionalização do paginador está
-associado ao módulo de transferências, evitando sua
-inclusão desnecessária no bundle inicial.
-
-### Gerenciamento de estado
-
-Angular Signals são utilizados para representar estados
-de interface e valores derivados.
-
-RxJS é utilizado para comunicação HTTP, gerenciamento
-de operações assíncronas e cancelamento de subscriptions.
-
-### Formulários
-
-Os formulários utilizam Reactive Forms tipados e
-validadores específicos para as regras de entrada.
-
-### Precisão monetária
-
-Valores monetários são representados internamente
-por strings decimais.
-
-A biblioteca lossless-json é utilizada para preservar
-a precisão dos números recebidos e enviados pela API.
-
-Operações de consolidação e comparação monetária
-utilizam BigInt e unidades monetárias mínimas.
+- Organização por funcionalidades utilizando NgModules.
+- Lazy loading dos módulos de negócio.
+- Angular Signals para estados locais e valores derivados.
+- RxJS para comunicação HTTP e operações assíncronas.
+- Reactive Forms tipados.
+- Tratamento centralizado de erros.
+- Valores monetários representados por strings decimais.
+- lossless-json para preservar a precisão dos dados JSON.
+- BigInt para operações monetárias em unidades mínimas.
+- Backend como fonte de verdade das regras financeiras.
+- Localidade pt-BR e fuso horário America/Sao_Paulo.
+- API acessada pelo caminho relativo /api/v1.
+- Nginx como servidor web e proxy reverso.
+- Container frontend executado sem privilégios de root.
 
 O frontend não recalcula as taxas financeiras.
 
-O backend é a fonte de verdade para o cálculo das taxas
-e para a confirmação dos agendamentos.
-
-### Datas e internacionalização
-
-A aplicação utiliza:
-
-- Localidade pt-BR.
-- Fuso horário America/Sao_Paulo.
-- Datas no formato ISO yyyy-MM-dd na comunicação HTTP.
-- Datas no formato dd/MM/yyyy na apresentação.
-- Valores monetários formatados em reais.
-- Paginação e mensagens em português.
-
-### Tratamento de erros
-
-As respostas de erro da API são normalizadas por
-um serviço centralizado e um interceptor HTTP.
-
-A aplicação apresenta mensagens específicas para:
-
-- Dados inválidos.
-- Taxa financeira não aplicável.
-- Transferência inexistente.
-- Falhas de comunicação.
-- Indisponibilidade do backend.
-- Respostas inesperadas.
-
-Não são realizadas tentativas automáticas de repetição
-de requisições de criação de transferências.
-
-Quando o resultado de uma confirmação é incerto,
-a interface orienta o usuário a consultar o extrato
-antes de realizar uma nova tentativa.
-
-### Limitações conhecidas
-
-A aplicação representa um sistema de agendamento
-financeiro para avaliação técnica.
-
-Não realiza movimentação efetiva de recursos.
-
-O backend utiliza H2 em memória, portanto os dados
-são descartados quando a aplicação é encerrada.
-
-O sistema não possui autenticação, autorização ou
-garantia de idempotência distribuída.
-
-Esses recursos não fazem parte do escopo obrigatório
-da avaliação técnica.
+Mais informações em [Arquitetura](docs/ARCHITECTURE.md).
 
 ## Regras financeiras
-
-As taxas são calculadas pelo backend conforme a
-antecedência entre o agendamento e a transferência.
 
 | Antecedência | Taxa fixa | Taxa percentual |
 |--------------|-----------|-----------------|
@@ -245,11 +135,20 @@ antecedência entre o agendamento e a transferência.
 Transferências com datas anteriores ao agendamento
 ou sem uma taxa aplicável não são permitidas.
 
+As regras são processadas e validadas pelo backend.
+
 ## Pré-requisitos
+
+Para execução local:
 
 - Node.js 24.15.0.
 - npm 11.12.1.
 - Backend TransferFlow disponível na porta 8080.
+
+Para execução com containers:
+
+- Docker Engine ou Docker Desktop.
+- Imagem Docker do backend TransferFlow.
 
 Não é necessário instalar o Angular CLI globalmente.
 
@@ -263,61 +162,88 @@ npm ci
 
 ## Execução local
 
-Inicie o backend TransferFlow conforme as instruções
-do README do respectivo repositório.
+Inicie o backend conforme as instruções do README
+do repositório transferflow-api.
 
-Em seguida, execute o frontend:
+Em seguida, execute:
 
 ```bash
 npm start
 ```
-
-Endereços locais:
 
 | Aplicação | Endereço |
 |-----------|----------|
 | Frontend | http://localhost:4200 |
 | Backend | http://localhost:8080 |
 | Swagger | http://localhost:8080/swagger-ui/index.html |
-| Health Check | http://localhost:8080/actuator/health |
+| Health check backend | http://localhost:8080/actuator/health |
 
 O Swagger deve estar habilitado no perfil utilizado
 pelo backend.
 
-## Integração com a API
+Durante o desenvolvimento, proxy.conf.json encaminha
+as requisições /api/** para http://localhost:8080.
 
-Durante o desenvolvimento, o arquivo proxy.conf.json
-encaminha as requisições da aplicação Angular para
-o backend local.
+## Execução com Docker
 
-O frontend utiliza o caminho relativo /api/v1,
-evitando o acoplamento com um endereço absoluto
-do backend.
+Construa a imagem do backend conforme a documentação
+do respectivo repositório, utilizando a tag:
 
 ```text
-Navegador
-    |
-    v
-Angular - localhost:4200
-    |
-    v
-Proxy HTTP - /api/v1
-    |
-    v
-Spring Boot - localhost:8080
-    |
-    v
-H2 - Banco em memória
+transferflow-api:local
 ```
+
+Na raiz do frontend, construa a imagem:
+
+```bash
+docker build -t transferflow-web:local .
+```
+
+Crie uma rede Docker:
+
+```bash
+docker network create transferflow-network
+```
+
+Inicie o backend:
+
+```bash
+docker run -d --name transferflow-api --network transferflow-network -e SPRING_PROFILES_ACTIVE=docker transferflow-api:local
+```
+
+Inicie o frontend:
+
+```bash
+docker run -d --name transferflow-web --network transferflow-network -p 127.0.0.1:4201:8080 -e BACKEND_URL=http://transferflow-api:8080 transferflow-web:local
+```
+
+Acesse:
+
+- Aplicação: http://localhost:4201
+- Health check: http://localhost:4201/health
+- API pelo proxy: http://localhost:4201/api/v1/transfers
+
+Para encerrar:
+
+```bash
+docker rm -f transferflow-web transferflow-api
+docker network rm transferflow-network
+```
+
+O backend utiliza H2 em memória. Os agendamentos são
+descartados quando seu processo é encerrado.
+
+Consulte [Docker e Nginx](docs/DOCKER.md) para detalhes
+sobre configuração, segurança e execução.
 
 ## Rotas da aplicação
 
 | Rota | Finalidade |
 |------|------------|
 | / | Redirecionamento inicial |
-| /transfers/schedule | Agendamento de transferências |
-| /transfers/statement | Extrato de transferências |
-| /transfers/:id/details | Detalhes da transferência |
+| /transfers/schedule | Agendamento |
+| /transfers/statement | Extrato |
+| /transfers/:id/details | Detalhes |
 | /not-found | Página não encontrada |
 
 ## Contrato da API
@@ -340,10 +266,8 @@ H2 - Banco em memória
 }
 ```
 
-A data apresentada corresponde ao cenário de homologação.
-
-Para uma nova execução, utilize uma data válida
-considerando o dia atual.
+A data corresponde ao cenário de homologação.
+Para novas execuções, utilize uma data válida.
 
 ### Exemplo de resposta
 
@@ -360,127 +284,112 @@ considerando o dia atual.
 }
 ```
 
+Os erros da API utilizam application/problem+json.
+
 ## Testes automatizados
 
 ```bash
-npx ng test --watch=false
+npm test -- --watch=false
 ```
-
-Os testes abrangem:
-
-- Componentes Angular.
-- Serviços HTTP.
-- Modelos e mapeamento JSON.
-- Precisão monetária.
-- Manipulação de datas.
-- Validadores.
-- Interceptadores HTTP.
-- Tratamento de erros.
-- Internacionalização.
-- Integração de rotas.
-- Agendamento de transferências.
-- Extrato de transferências.
-- Detalhes de transferências.
 
 ## Validação TypeScript
 
-Código de produção:
-
 ```bash
 npx tsc --noEmit -p tsconfig.app.json
-```
-
-Código de testes:
-
-```bash
 npx tsc --noEmit -p tsconfig.spec.json
 ```
 
 ## Build de produção
 
 ```bash
-npx ng build --configuration=production
+npm run build -- --configuration=production
 ```
 
-Os arquivos gerados estarão disponíveis em:
+Diretório de saída:
 
 ```text
 dist/transferflow-web/browser
 ```
 
-## Homologação
+## Integração contínua
 
-Baseline da fase F03, homologada em 24/12/2026.
+O workflow está disponível em:
+
+```text
+.github/workflows/frontend-ci.yml
+```
+
+A pipeline é acionada por push e pull request para
+a branch main, além de execução manual.
+
+A pipeline possui dois jobs:
+
+1. Qualidade e build Angular.
+2. Docker e smoke tests.
+
+São realizadas validações de TypeScript, testes
+automatizados, build de produção, construção da
+imagem Docker e smoke tests HTTP.
+
+O workflow exige uma baseline mínima de 494 testes
+frontend aprovados.
+
+A validação local do workflow foi concluída.
+A primeira execução remota deve ser confirmada
+após sua publicação no GitHub.
+
+Mais informações em [Integração contínua](docs/CI-CD.md).
+
+## Resultados de homologação
+
+Baseline homologada em 24/12/2026.
 
 ### Testes automatizados
 
 | Indicador | Resultado |
 |-----------|-----------|
 | Testes frontend | 494 aprovados |
-| Suítes frontend | 26 aprovadas |
+| Suítes frontend | 26 |
 | Testes backend | 467 aprovados |
-| Suítes backend | 26 aprovadas |
-| Total de testes do projeto | 961 |
-| Total de suítes do projeto | 52 |
+| Suítes backend | 26 |
+| Total de testes | 961 |
+| Total de suítes | 52 |
 | Testes reprovados | 0 |
-| TypeScript produção | Aprovado |
-| TypeScript testes | Aprovado |
-| Build de produção | Aprovado |
 
-Os resultados do backend correspondem à baseline
-homologada anteriormente.
-
-### Desempenho do build
+### Build Angular
 
 | Indicador | Resultado |
 |-----------|-----------|
 | Bundle inicial | 393,62 kB |
 | Transferência inicial estimada | 103,72 kB |
-| Orçamento do bundle inicial | 500 kB |
-| Margem disponível | 106,38 kB |
+| Limite de aviso | 500 kB |
+| Limite de erro | 1 MB |
+| Margem até o aviso | 106,38 kB |
+| Redução após otimização F03 | 38,22% |
 | Lazy loading | Preservado |
-| Paginador no bundle inicial | Não |
 
-Durante a fase F03, foi identificada uma regressão
-no tamanho do bundle inicial, que atingiu 637,10 kB.
+### Homologações complementares
 
-A reorganização do provider de internacionalização
-do paginador reduziu o bundle para 393,62 kB,
-representando uma redução de 38,22%.
+| Etapa | Verificações aprovadas |
+|-------|------------------------|
+| F03.H.R2 - Integração HTTP local | 233 |
+| F04.1.H2 - Docker e Nginx | 176 |
+| F04.1.H3 - Integração entre containers | 595 |
+| F04.2.H - Smoke tests CI | 89 |
+| Total das etapas acima | 1093 |
 
-O orçamento de compilação foi preservado.
+As verificações complementares não representam
+novos testes unitários e podem cobrir cenários
+já exercitados pelos testes automatizados.
 
-### Homologação HTTP
+### Imagens Docker homologadas
 
-| Indicador | Resultado |
-|-----------|-----------|
-| Requisições HTTP | 19 |
-| Verificações realizadas | 233 |
-| Verificações aprovadas | 233 |
-| Verificações reprovadas | 0 |
-| Registros backend | 3 |
-| Registros proxy | 3 |
-| Cenários financeiros | 3 |
-| Requisições de escrita | 0 |
-| Tempo de execução | 3,77 segundos |
+| Imagem | Tamanho local |
+|--------|---------------|
+| transferflow-web:f04.1 | 92,7 MB |
+| transferflow-api:local | 471 MB |
 
-Foram validados:
-
-- Disponibilidade do frontend e backend.
-- Consulta direta da API.
-- Consulta da API pelo proxy Angular.
-- Consistência dos registros.
-- Consulta individual de transferências.
-- Disponibilidade das rotas de detalhes.
-- Regras financeiras.
-- Respostas HTTP 400 e 404.
-- Respostas application/problem+json.
-- Integridade dos registros.
-
-A homologação HTTP não substitui a validação visual
-e as interações realizadas no navegador.
-
-### Cenários financeiros homologados
+### Cenários financeiros
 
 | Prazo | Transferência | Taxa | Total |
 |-------|---------------|------|-------|
@@ -489,33 +398,53 @@ e as interações realizadas no navegador.
 | D+20 | R$ 3.000,00 | R$ 246,00 | R$ 3.246,00 |
 | Total | R$ 6.000,00 | R$ 286,00 | R$ 6.286,00 |
 
+## Limitações conhecidas
+
+- Não realiza movimentação efetiva de recursos.
+- Utiliza banco H2 em memória.
+- Não possui autenticação ou autorização.
+- Não possui garantia de idempotência distribuída.
+- Não possui integração com instituições financeiras.
+- Não realiza deploy automatizado em nuvem.
+- A pipeline frontend não inicia o backend real.
+- A homologação HTTP não substitui testes visuais.
+
+Em caso de confirmação com resultado incerto,
+a aplicação orienta a consulta ao extrato antes
+de uma nova tentativa.
+
+Essas decisões preservam o escopo da avaliação técnica.
+
+## Documentação técnica
+
+| Documento | Finalidade |
+|-----------|------------|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arquitetura e decisões |
+| [DOCKER.md](docs/DOCKER.md) | Docker e Nginx |
+| [CI-CD.md](docs/CI-CD.md) | Integração contínua |
+| [TESTING.md](docs/TESTING.md) | Estratégia de testes |
+| [HOMOLOGATION.md](docs/HOMOLOGATION.md) | Evidências e resultados |
+
 ## Roadmap
 
 - [x] F01 - Fundação e infraestrutura Angular.
 - [x] F02 - Agendamento e simulação de transferências.
 - [x] F03 - Extrato e detalhes de transferências.
-- [ ] F04 - Docker, Nginx e integração contínua.
+- [x] F04 - Implementação e homologação local da infraestrutura.
+- [ ] F04.G - Confirmação da execução remota da CI.
 - [ ] I01 - Homologação integrada final.
 - [ ] E01 - Entrega definitiva.
-
-## Estado atual
-
-As funcionalidades obrigatórias do frontend estão
-implementadas e homologadas.
-
-O projeto encontra-se na etapa de preparação da
-infraestrutura de entrega e homologação integrada final.
 
 ## Versionamento
 
 O projeto utiliza Git e Conventional Commits.
 
-Cada fase é implementada, testada e homologada antes
-da publicação de suas alterações.
+Cada fase é implementada, testada e homologada
+antes da publicação de suas alterações.
 
 Os repositórios de frontend e backend são mantidos
-separadamente para preservar a independência de
-versionamento e entrega.
+separadamente para preservar a independência
+de versionamento e entrega.
 
 ## Autor
 

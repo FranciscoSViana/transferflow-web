@@ -1,0 +1,226 @@
+
+name: TransferFlow Frontend CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  TZ: America/Sao_Paulo
+  NODE_VERSION: "24"
+  MINIMUM_TESTS: "494"
+  FRONTEND_IMAGE: transferflow-web:ci
+
+jobs:
+  quality:
+    name: Qualidade e build Angular
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Verificar ambiente
+        run: |
+          node --version
+          npm --version
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar TypeScript da aplicacao
+        run: npx --no-install tsc --noEmit -p tsconfig.app.json
+
+      - name: Verificar TypeScript dos testes
+        run: npx --no-install tsc --noEmit -p tsconfig.spec.json
+
+      - name: Executar testes automatizados
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p reports/ci
+
+          NO_COLOR=1 npm test -- --watch=false \
+            2>&1 | tee reports/ci/frontend-tests.log
+
+      - name: Validar baseline dos testes
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          log = Path(
+              "reports/ci/frontend-tests.log"
+          ).read_text(encoding="utf-8")
+
+          log = re.sub(
+              r"\x1b\[[0-?]*[ -/]*[@-~]",
+              "",
+              log
+          )
+
+          matches = re.findall(
+              r"^\s*Tests\s+(\d+)\s+passed\s+\((\d+)\)",
+              log,
+              flags=re.MULTILINE
+          )
+
+          if not matches:
+              raise SystemExit(
+                  "Resumo dos testes Vitest nao encontrado."
+              )
+
+          passed, total = map(int, matches[-1])
+
+          minimum = int(os.environ["MINIMUM_TESTS"])
+
+          if passed != total:
+              raise SystemExit(
+                  f"Testes incompletos: {passed}/{total}"
+              )
+
+          if passed < minimum:
+              raise SystemExit(
+                  f"Baseline insuficiente: {passed}/{minimum}"
+              )
+
+          print(f"Testes aprovados: {passed}/{total}")
+          print(f"Baseline minima: {minimum}")
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as summary:
+              summary.write(
+                  f"## Testes frontend\n\n"
+                  f"- Aprovados: {passed}/{total}\n"
+                  f"- Baseline minima: {minimum}\n"
+              )
+          PY
+
+      - name: Build Angular de producao
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npm run build -- --configuration=production \
+            2>&1 | tee reports/ci/frontend-build.log
+
+      - name: Validar artefatos
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s dist/transferflow-web/browser/index.html
+
+          find dist/transferflow-web/browser \
+            -type f \
+            -name '*.js' \
+            -print
+
+          du -sh dist/transferflow-web/browser
+
+      - name: Publicar relatorios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-ci-reports
+          path: reports/ci/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publicar build Angular
+        uses: actions/upload-artifact@v4
+        with:
+          name: transferflow-web-build
+          path: dist/transferflow-web/browser/
+          if-no-files-found: error
+          retention-days: 7
+
+  docker:
+    name: Docker e smoke tests
+
+    needs:
+      - quality
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verificar Docker
+        run: docker version
+
+      - name: Construir imagem frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p reports/ci
+
+          docker build \
+            --tag "${FRONTEND_IMAGE}" \
+            --file Dockerfile \
+            . 2>&1 | tee reports/ci/docker-build.log
+
+      - name: Inspecionar imagem
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker image inspect "${FRONTEND_IMAGE}" \
+            > reports/ci/docker-image.json
+
+          docker image inspect \
+            --format='Image={{.Id}} User={{.Config.User}} Size={{.Size}}' \
+            "${FRONTEND_IMAGE}"
+
+      - name: Executar smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          bash scripts/ci/smoke-test.sh \
+            "${FRONTEND_IMAGE}" \
+            2>&1 | tee reports/ci/docker-smoke-test.log
+
+      - name: Publicar relatorios Docker
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-docker-reports
+          path: reports/ci/
+          if-no-files-found: warn
+          retention-days: 14

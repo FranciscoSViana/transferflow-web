@@ -1,0 +1,133 @@
+server {
+
+    listen 8080;
+
+    server_name _;
+
+    root /usr/share/nginx/html;
+
+    index index.html;
+
+    charset utf-8;
+
+    # ========================================================
+    # CABECALHOS DE SEGURANCA
+    # ========================================================
+
+    add_header X-Content-Type-Options
+        "nosniff" always;
+
+    add_header X-Frame-Options
+        "DENY" always;
+
+    add_header Referrer-Policy
+        "strict-origin-when-cross-origin" always;
+
+    add_header Permissions-Policy
+        "camera=(), microphone=(), geolocation=(), payment=()" always;
+
+    add_header Content-Security-Policy
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        always;
+
+    add_header Cache-Control
+        $transferflow_cache_control always;
+
+    # ========================================================
+    # HEALTH CHECK
+    # ========================================================
+
+    location = /health {
+
+        access_log off;
+
+        default_type application/json;
+
+        return 200 '{"status":"UP"}';
+    }
+
+    # ========================================================
+    # API REST
+    # ========================================================
+
+    location ^~ /api/ {
+
+        resolver 127.0.0.11 valid=10s ipv6=off;
+
+        resolver_timeout 5s;
+
+        set $backend_url "${BACKEND_URL}";
+
+        proxy_pass $backend_url$request_uri;
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $proxy_host;
+
+        proxy_set_header X-Real-IP $remote_addr;
+
+        proxy_set_header X-Forwarded-For $remote_addr;
+
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_set_header X-Forwarded-Host $host;
+
+        proxy_set_header Connection "";
+
+        proxy_connect_timeout 5s;
+
+        proxy_send_timeout 15s;
+
+        proxy_read_timeout 30s;
+
+        proxy_request_buffering on;
+
+        proxy_buffering on;
+
+        proxy_intercept_errors off;
+
+        proxy_next_upstream off;
+
+        proxy_hide_header X-Powered-By;
+
+        proxy_hide_header Cache-Control;
+
+        proxy_hide_header Expires;
+    }
+
+    # ========================================================
+    # DOCUMENTO PRINCIPAL ANGULAR
+    # ========================================================
+
+    location = /index.html {
+
+        try_files $uri =404;
+    }
+
+    # ========================================================
+    # BLOQUEIO DE ARQUIVOS OCULTOS
+    # ========================================================
+
+    location ~ /\. {
+
+        deny all;
+    }
+
+    # ========================================================
+    # ARQUIVOS ESTATICOS
+    # ========================================================
+
+    location ~* \.(js|mjs|css|json|map|svg|ico|png|jpg|jpeg|gif|webp|avif|woff|woff2|ttf|webmanifest|txt|html)$ {
+
+        try_files $uri =404;
+    }
+
+    # ========================================================
+    # ANGULAR SPA ROUTING
+    # ========================================================
+
+    location / {
+
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -1,0 +1,31 @@
+<section class="error-state">
+
+    <div class="state-icon" aria-hidden="true">
+
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round">
+            <circle cx="12" cy="12" r="9" />
+
+            <path d="M12 7v6" />
+
+            <path d="M12 17h.01" />
+        </svg>
+
+    </div>
+
+    <div role="alert">
+
+        <h2>{{ title }}</h2>
+
+        <p>{{ message }}</p>
+
+    </div>
+
+    @if (showRetry) {
+
+    <button mat-stroked-button type="button" (click)="executeRetry()">
+        {{ retryLabel }}
+    </button>
+    }
+
+</section>

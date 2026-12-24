@@ -1,0 +1,32 @@
+:host {
+    display: block;
+}
+
+.not-found {
+    min-height: 360px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+
+    text-align: center;
+}
+
+.error-code {
+    font-size: clamp(64px, 12vw, 100px);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--tf-primary);
+}
+
+h1 {
+    font-size: 24px;
+    color: var(--tf-primary);
+}
+
+p {
+    color: var(--tf-text-secondary);
+    margin-bottom: 8px;
+}

@@ -1,0 +1,38 @@
+:host {
+    display: block;
+    min-height: 100dvh;
+}
+
+.application-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.main-content {
+    flex: 1;
+    width: 100%;
+    padding: 36px 24px;
+}
+
+.skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 1000;
+
+    padding: 12px 20px;
+    background: var(--tf-primary);
+    color: #ffffff;
+    border-radius: 8px;
+
+    &:focus {
+        top: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-content {
+        padding: 24px 16px;
+    }
+}

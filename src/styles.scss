@@ -1,0 +1,173 @@
+@use '@angular/material' as mat;
+
+html {
+  min-height: 100%;
+
+  @include mat.theme((color: (primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    ));
+
+  color-scheme: light;
+
+  --tf-primary: #142c46;
+  --tf-primary-dark: #0d2035;
+  --tf-accent: #0f766e;
+  --tf-accent-light: #e7f5f2;
+
+  --tf-background: #f4f7fa;
+  --tf-surface: #ffffff;
+  --tf-text: #172b42;
+  --tf-text-secondary: #526579;
+  --tf-border: #dce4ec;
+
+  --tf-success: #166534;
+  --tf-error: #b91c1c;
+  --tf-warning: #92400e;
+  --tf-info: #1e40af;
+
+  --tf-radius-sm: 8px;
+  --tf-radius-md: 12px;
+  --tf-radius-lg: 16px;
+
+  --tf-shadow:
+    0 4px 18px rgba(20, 44, 70, 0.06);
+
+  --tf-content-width: 1200px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+
+  background: var(--tf-background);
+  color: var(--tf-text);
+
+  font-family:
+    Roboto,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tf-accent);
+  outline-offset: 4px;
+}
+
+.page-container {
+  width: 100%;
+  max-width: var(--tf-content-width);
+  margin-inline: auto;
+}
+
+.page-heading {
+  margin-bottom: 28px;
+
+  h1 {
+    color: var(--tf-primary);
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: var(--tf-text-secondary);
+  }
+}
+
+.page-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+
+  color: var(--tf-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.surface-card {
+  padding: 24px;
+
+  background: var(--tf-surface);
+  border: 1px solid var(--tf-border);
+  border-radius: var(--tf-radius-lg);
+  box-shadow: var(--tf-shadow);
+}
+
+.full-width {
+  width: 100%;
+}
+
+// Notificações globais.
+
+.transferflow-notification {
+  @include mat.snack-bar-overrides((container-color: var(--tf-primary),
+      supporting-text-color: #ffffff,
+      button-color: #ffffff,
+      container-shape: 12px,
+    ));
+}
+
+.transferflow-notification-success {
+  @include mat.snack-bar-overrides((container-color: var(--tf-success),
+    ));
+}
+
+.transferflow-notification-error {
+  @include mat.snack-bar-overrides((container-color: var(--tf-error),
+    ));
+}
+
+.transferflow-notification-warning {
+  @include mat.snack-bar-overrides((container-color: var(--tf-warning),
+    ));
+}
+
+.transferflow-notification-info {
+  @include mat.snack-bar-overrides((container-color: var(--tf-info),
+    ));
+}
+
+@media (max-width: 600px) {
+  .surface-card {
+    padding: 16px;
+  }
+
+  .page-heading {
+    margin-bottom: 20px;
+  }
+}

@@ -1,0 +1,59 @@
+:host {
+    display: block;
+}
+
+.schedule-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+h2 {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--tf-primary);
+}
+
+.section-description {
+    color: var(--tf-text-secondary);
+    margin-top: 8px;
+    margin-bottom: 24px;
+}
+
+.placeholder {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--tf-text-secondary);
+    background: var(--tf-background);
+    border: 1px dashed var(--tf-border);
+    border-radius: var(--tf-radius-md);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.total {
+    font-size: 20px;
+    color: var(--tf-accent);
+    font-weight: 600;
+}
+
+.summary-notice {
+    padding: 12px;
+    background: var(--tf-accent-light);
+    color: var(--tf-accent);
+    border-radius: var(--tf-radius-sm);
+    font-size: 12px;
+}
+
+@media (max-width: 800px) {
+    .schedule-grid {
+        grid-template-columns: 1fr;
+    }
+}

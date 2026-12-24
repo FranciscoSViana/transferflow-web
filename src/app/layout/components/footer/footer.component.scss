@@ -1,0 +1,40 @@
+:host {
+    display: block;
+}
+
+.footer {
+    background: var(--tf-surface);
+    border-top: 1px solid var(--tf-border);
+}
+
+.footer-container {
+    max-width: var(--tf-content-width);
+    margin-inline: auto;
+    padding: 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+
+    color: var(--tf-text-secondary);
+    font-size: 12px;
+}
+
+.footer-brand {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+        color: var(--tf-primary);
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 600px) {
+    .footer-container {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px 16px;
+    }
+}

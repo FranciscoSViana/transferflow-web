@@ -1,0 +1,25 @@
+<section class="empty-state">
+
+    <div class="state-icon" aria-hidden="true">
+
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16l2 10v6H2v-6L4 4Z" />
+
+            <path d="M2 14h6l2 3h4l2-3h6" />
+        </svg>
+
+    </div>
+
+    <h2>{{ title }}</h2>
+
+    <p>{{ message }}</p>
+
+    @if (actionLabel) {
+
+    <button mat-flat-button type="button" (click)="executeAction()">
+        {{ actionLabel }}
+    </button>
+    }
+
+</section>

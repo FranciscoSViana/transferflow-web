@@ -15,9 +15,84 @@
 
     </header>
 
+    @if (completedTransfer(); as completed) {
+
+    <section class="surface-card success-card" role="status" aria-live="polite">
+
+        <div class="success-icon" aria-hidden="true">
+            ✓
+        </div>
+
+        <h2>Transferência agendada com sucesso!</h2>
+
+        <p>
+            Seu agendamento foi registrado.
+        </p>
+
+        <dl class="receipt">
+
+            <div>
+                <dt>Identificador</dt>
+                <dd class="receipt-id">{{ completed.id }}</dd>
+            </div>
+
+            <div>
+                <dt>Conta de origem</dt>
+                <dd>{{ completed.sourceAccount }}</dd>
+            </div>
+
+            <div>
+                <dt>Conta de destino</dt>
+                <dd>{{ completed.destinationAccount }}</dd>
+            </div>
+
+            <div>
+                <dt>Data do agendamento</dt>
+                <dd>{{ formatDate(completed.scheduleDate) }}</dd>
+            </div>
+
+            <div>
+                <dt>Data da transferência</dt>
+                <dd>{{ formatDate(completed.transferDate) }}</dd>
+            </div>
+
+            <div>
+                <dt>Valor da transferência</dt>
+                <dd>{{ formatMoney(completed.transferAmount) }}</dd>
+            </div>
+
+            <div>
+                <dt>Taxa financeira</dt>
+                <dd>{{ formatMoney(completed.feeAmount) }}</dd>
+            </div>
+
+            <div class="receipt-total">
+                <dt>Valor total</dt>
+                <dd>{{ formatMoney(completed.totalAmount) }}</dd>
+            </div>
+
+        </dl>
+
+        <div class="success-actions">
+
+            <a mat-flat-button routerLink="/transfers/statement">
+                Consultar extrato
+            </a>
+
+            <button mat-stroked-button type="button" (click)="startNewTransfer()">
+                Novo agendamento
+            </button>
+
+        </div>
+
+    </section>
+
+    } @else {
+
     <div class="schedule-grid">
 
         <section class="surface-card">
+
             <h2>Dados da transferência</h2>
 
             <p class="section-description">
@@ -25,41 +100,355 @@
                 desejada para a transferência.
             </p>
 
-            <div class="placeholder">
-                O formulário será disponibilizado na próxima etapa.
-            </div>
+            <form [formGroup]="form" (ngSubmit)="simulate()" novalidate>
+
+                <div class="form-fields">
+
+                    <div class="form-field">
+
+                        <mat-form-field appearance="outline">
+
+                            <mat-label>Conta de origem</mat-label>
+
+                            <input matInput type="text" inputmode="numeric" autocomplete="off" maxlength="10"
+                                formControlName="sourceAccount" aria-describedby="source-account-help"
+                                placeholder="0000000001" />
+
+                        </mat-form-field>
+
+                        <span id="source-account-help" class="field-help">
+                            Informe os 10 dígitos da conta.
+                        </span>
+
+                        @for (
+                        message of fieldMessages('sourceAccount');
+                        track $index
+                        ) {
+
+                        <p class="field-error">
+                            {{ message }}
+                        </p>
+
+                        }
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <mat-form-field appearance="outline">
+
+                            <mat-label>Conta de destino</mat-label>
+
+                            <input matInput type="text" inputmode="numeric" autocomplete="off" maxlength="10"
+                                formControlName="destinationAccount" aria-describedby="destination-account-help"
+                                placeholder="0000000002" />
+
+                        </mat-form-field>
+
+                        <span id="destination-account-help" class="field-help">
+                            A conta deve ser diferente da origem.
+                        </span>
+
+                        @for (
+                        message of fieldMessages('destinationAccount');
+                        track $index
+                        ) {
+
+                        <p class="field-error">
+                            {{ message }}
+                        </p>
+
+                        }
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <mat-form-field appearance="outline">
+
+                            <mat-label>Valor da transferência</mat-label>
+
+                            <span matTextPrefix>R$&nbsp;</span>
+
+                            <input matInput type="text" inputmode="decimal" autocomplete="off"
+                                formControlName="transferAmount" aria-describedby="transfer-amount-help"
+                                placeholder="1.000,00" />
+
+                        </mat-form-field>
+
+                        <span id="transfer-amount-help" class="field-help">
+                            Utilize vírgula para os centavos.
+                        </span>
+
+                        @for (
+                        message of fieldMessages('transferAmount');
+                        track $index
+                        ) {
+
+                        <p class="field-error">
+                            {{ message }}
+                        </p>
+
+                        }
+
+                    </div>
+
+                    <div class="form-field">
+
+                        <mat-form-field appearance="outline">
+
+                            <mat-label>Data da transferência</mat-label>
+
+                            <input matInput type="date" formControlName="transferDate" [min]="minimumDate"
+                                [max]="maximumDate" aria-describedby="transfer-date-help" />
+
+                        </mat-form-field>
+
+                        <span id="transfer-date-help" class="field-help">
+                            Agendamentos permitidos para até 50 dias.
+                        </span>
+
+                        @for (
+                        message of fieldMessages('transferDate');
+                        track $index
+                        ) {
+
+                        <p class="field-error">
+                            {{ message }}
+                        </p>
+
+                        }
+
+                    </div>
+
+                </div>
+
+                @if (confirmationUncertain()) {
+
+                <div class="warning-panel" role="alert">
+
+                    <strong>
+                        Resultado do agendamento não confirmado
+                    </strong>
+
+                    <p>
+                        A transferência pode ter sido registrada.
+                        Consulte o extrato antes de realizar outro
+                        agendamento.
+                    </p>
+
+                    <a mat-stroked-button routerLink="/transfers/statement">
+                        Consultar extrato
+                    </a>
+
+                </div>
+
+                } @else if (operationError(); as error) {
+
+                <div class="error-panel" role="alert">
+
+                    <strong>{{ error.title }}</strong>
+
+                    <p>{{ error.detail }}</p>
+
+                </div>
+
+                }
+
+                <div class="form-actions">
+
+                    <button mat-flat-button type="submit" [disabled]="
+                isSimulating() ||
+                isSubmitting() ||
+                confirmationUncertain()
+              ">
+
+                        @if (isSimulating()) {
+                        Simulando...
+                        } @else {
+                        Simular transferência
+                        }
+
+                    </button>
+
+                    <button mat-stroked-button type="button" [disabled]="
+                isSubmitting() ||
+                confirmationUncertain()
+              " (click)="startNewTransfer()">
+                        Limpar
+                    </button>
+
+                </div>
+
+            </form>
+
         </section>
 
-        <aside class="surface-card summary-card">
+        <aside class="surface-card summary-card" aria-live="polite" [attr.aria-busy]="isSimulating() || isSubmitting()">
+
             <h2>Resumo financeiro</h2>
 
             <p class="section-description">
                 Consulte os valores antes de confirmar.
             </p>
 
-            <div class="summary-row">
-                <span>Valor da transferência</span>
-                <strong>—</strong>
+            @if (isSimulating()) {
+
+            <mat-progress-bar mode="indeterminate" />
+
+            <p class="field-help">
+                Consultando taxas financeiras...
+            </p>
+
+            }
+
+            @if (simulation(); as result) {
+
+            <div class="simulation-status">
+                Simulação realizada
             </div>
 
             <div class="summary-row">
+
+                <span>Valor da transferência</span>
+
+                <strong>
+                    {{ formatMoney(result.transferAmount) }}
+                </strong>
+
+            </div>
+
+            <div class="summary-row">
+
                 <span>Taxa aplicável</span>
-                <strong>—</strong>
+
+                <strong>
+                    {{ formatMoney(result.feeAmount) }}
+                </strong>
+
+            </div>
+
+            <div class="summary-row secondary-row">
+
+                <span>Taxa fixa</span>
+
+                <strong>
+                    {{ formatMoney(result.fixedFee) }}
+                </strong>
+
+            </div>
+
+            <div class="summary-row secondary-row">
+
+                <span>Taxa percentual</span>
+
+                <strong>
+                    {{ formatPercentage(result.percentageRate) }}
+                </strong>
+
+            </div>
+
+            <div class="summary-row secondary-row">
+
+                <span>Antecedência</span>
+
+                <strong>
+                    {{ result.daysInAdvance }}
+                    {{ result.daysInAdvance === 1 ? 'dia' : 'dias' }}
+                </strong>
+
+            </div>
+
+            <div class="summary-row secondary-row">
+
+                <span>Data do agendamento</span>
+
+                <strong>
+                    {{ formatDate(result.scheduleDate) }}
+                </strong>
+
+            </div>
+
+            <div class="summary-row secondary-row">
+
+                <span>Data da transferência</span>
+
+                <strong>
+                    {{ formatDate(result.transferDate) }}
+                </strong>
+
             </div>
 
             <mat-divider />
 
             <div class="summary-row total">
+
                 <span>Valor total</span>
-                <strong>—</strong>
+
+                <strong>
+                    {{ formatMoney(result.totalAmount) }}
+                </strong>
+
             </div>
 
+            } @else {
+
+            <div class="summary-row">
+
+                <span>Valor da transferência</span>
+
+                <strong>—</strong>
+
+            </div>
+
+            <div class="summary-row">
+
+                <span>Taxa aplicável</span>
+
+                <strong>—</strong>
+
+            </div>
+
+            <mat-divider />
+
+            <div class="summary-row total">
+
+                <span>Valor total</span>
+
+                <strong>—</strong>
+
+            </div>
+
+            }
+
+            <button mat-flat-button type="button" class="confirm-button" [disabled]="!canConfirm" (click)="confirm()">
+
+                @if (isSubmitting()) {
+                Confirmando...
+                } @else {
+                Confirmar agendamento
+                }
+
+            </button>
+
+            @if (isSubmitting()) {
+
+            <mat-progress-bar mode="indeterminate" />
+
+            }
+
             <p class="summary-notice">
+
                 As taxas são calculadas pelo servidor
-                conforme a data informada.
+                conforme a data informada. A simulação
+                não efetiva o agendamento.
+
             </p>
+
         </aside>
 
     </div>
+
+    }
 
 </section>

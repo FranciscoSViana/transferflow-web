@@ -15,21 +15,350 @@
 
     </header>
 
+    <div class="statement-actions">
+
+        <button mat-stroked-button type="button" [disabled]="isLoading()" (click)="loadTransfers()">
+
+            Atualizar extrato
+
+        </button>
+
+        <a mat-flat-button routerLink="/transfers/schedule">
+
+            Novo agendamento
+
+        </a>
+
+    </div>
+
+    @if (isLoading()) {
+
+    <section class="surface-card">
+
+        <app-loading title="Carregando extrato" message="Consultando os agendamentos financeiros.">
+        </app-loading>
+
+    </section>
+
+    } @else if (operationError(); as error) {
+
+    <section class="surface-card">
+
+        <app-error-state [title]="error.title" [message]="error.detail" [showRetry]="true" (retry)="loadTransfers()">
+        </app-error-state>
+
+    </section>
+
+    } @else {
+
+    <section class="summary-grid" aria-label="Resumo financeiro de todos os agendamentos">
+
+        <article class="summary-card">
+
+            <span class="summary-label">
+                Agendamentos
+            </span>
+
+            <strong class="summary-value">
+                {{ summary().count }}
+            </strong>
+
+            <span class="summary-description">
+                Registros cadastrados
+            </span>
+
+        </article>
+
+        <article class="summary-card">
+
+            <span class="summary-label">
+                Valor das transferências
+            </span>
+
+            <strong class="summary-value">
+                {{ formatMoney(summary().transferAmount) }}
+            </strong>
+
+            <span class="summary-description">
+                Soma dos valores agendados
+            </span>
+
+        </article>
+
+        <article class="summary-card">
+
+            <span class="summary-label">
+                Total em taxas
+            </span>
+
+            <strong class="summary-value">
+                {{ formatMoney(summary().feeAmount) }}
+            </strong>
+
+            <span class="summary-description">
+                Taxas financeiras registradas
+            </span>
+
+        </article>
+
+        <article class="summary-card summary-highlight">
+
+            <span class="summary-label">
+                Total agendado
+            </span>
+
+            <strong class="summary-value">
+                {{ formatMoney(summary().totalAmount) }}
+            </strong>
+
+            <span class="summary-description">
+                Transferências e taxas
+            </span>
+
+        </article>
+
+    </section>
+
     <section class="surface-card">
 
         <div class="statement-header">
-            <h2>Transferências agendadas</h2>
 
-            <a mat-flat-button routerLink="/transfers/schedule">
-                Novo agendamento
-            </a>
+            <div>
+
+                <h2>Transferências agendadas</h2>
+
+                <p>
+                    Histórico de todos os agendamentos
+                    registrados na aplicação.
+                </p>
+
+            </div>
+
         </div>
 
-        <div class="placeholder">
-            A consulta de agendamentos será disponibilizada
-            após a integração com a API.
+        @if (transfers().length === 0) {
+
+        <app-empty-state title="Nenhum agendamento encontrado"
+            message="Realize um novo agendamento para iniciar seu extrato.">
+        </app-empty-state>
+
+        } @else {
+
+        <div class="statement-filters">
+
+            <mat-form-field appearance="outline" class="search-field">
+
+                <mat-label>
+                    Pesquisar agendamentos
+                </mat-label>
+
+                <input matInput #searchInput type="search" maxlength="100" placeholder="Conta ou identificador"
+                    [value]="searchTerm()" (input)="updateSearch(searchInput.value)">
+
+            </mat-form-field>
+
+            @if (searchTerm()) {
+
+            <button mat-stroked-button type="button" (click)="clearSearch()">
+
+                Limpar pesquisa
+
+            </button>
+
+            }
+
         </div>
+
+        <p class="result-count" aria-live="polite">
+
+            {{ filteredTransfers().length }}
+            de {{ transfers().length }}
+            agendamento(s).
+
+        </p>
+
+        @if (filteredTransfers().length === 0) {
+
+        <app-empty-state title="Nenhum resultado encontrado" message="Tente pesquisar por outra conta ou identificador."
+            actionLabel="Limpar pesquisa" (action)="clearSearch()">
+        </app-empty-state>
+
+        } @else {
+
+        <div class="table-container" tabindex="0" aria-label="Tabela de transferências agendadas">
+
+            <table mat-table matSort [dataSource]="paginatedTransfers()" [matSortActive]="sort().active"
+                [matSortDirection]="sort().direction" (matSortChange)="updateSort($event)">
+
+                <ng-container matColumnDef="sourceAccount">
+
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+
+                        Conta de origem
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        <span class="account-number">
+                            {{ transfer.sourceAccount }}
+                        </span>
+
+                    </td>
+
+                </ng-container>
+
+                <ng-container matColumnDef="destinationAccount">
+
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+
+                        Conta de destino
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        <span class="account-number">
+                            {{ transfer.destinationAccount }}
+                        </span>
+
+                    </td>
+
+                </ng-container>
+
+                <ng-container matColumnDef="transferAmount">
+
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+
+                        Valor
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        {{ formatMoney(transfer.transferAmount) }}
+
+                    </td>
+
+                </ng-container>
+
+                <ng-container matColumnDef="feeAmount">
+
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+
+                        Taxa
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        {{ formatMoney(transfer.feeAmount) }}
+
+                    </td>
+
+                </ng-container>
+
+                <ng-container matColumnDef="totalAmount">
+
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+
+                        Total
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        <strong class="total-value">
+                            {{ formatMoney(transfer.totalAmount) }}
+                        </strong>
+
+                    </td>
+
+                </ng-container>
+
+                <ng-container matColumnDef="transferDate">
+
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+
+                        Transferência
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        {{ formatDate(transfer.transferDate) }}
+
+                    </td>
+
+                </ng-container>
+
+                <ng-container matColumnDef="scheduleDate">
+
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header>
+
+                        Agendamento
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        {{ formatDate(transfer.scheduleDate) }}
+
+                    </td>
+
+                </ng-container>
+
+                <ng-container matColumnDef="actions">
+
+                    <th mat-header-cell *matHeaderCellDef>
+
+                        Ações
+
+                    </th>
+
+                    <td mat-cell *matCellDef="let transfer">
+
+                        <a mat-stroked-button [routerLink]="[
+                                            '/transfers',
+                                            transfer.id,
+                                            'details'
+                                        ]" [attr.aria-label]="
+                                            'Detalhes do agendamento ' +
+                                            transfer.id
+                                        ">
+
+                            Detalhes
+
+                        </a>
+
+                    </td>
+
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns">
+                </tr>
+
+                <tr mat-row *matRowDef="
+                                    let row;
+                                    columns: displayedColumns
+                                ">
+                </tr>
+
+            </table>
+
+        </div>
+
+        <mat-paginator aria-label="Paginação dos agendamentos" [length]="filteredTransfers().length"
+            [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="pageSizeOptions"
+            [showFirstLastButtons]="true" (page)="updatePage($event)">
+        </mat-paginator>
+
+        }
+
+        }
 
     </section>
+
+    }
 
 </section>

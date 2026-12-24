@@ -14,17 +14,187 @@
 
     </header>
 
-    <section class="surface-card">
-
-        <p class="description">
-            Os detalhes serão carregados após a integração
-            com o serviço de consulta individual.
-        </p>
+    <div class="details-actions">
 
         <a mat-stroked-button routerLink="/transfers/statement">
+
             Voltar ao extrato
+
         </a>
 
+        @if (transfer()) {
+
+        <button mat-stroked-button type="button" [disabled]="isLoading()" (click)="reloadTransfer()">
+
+            Atualizar informações
+
+        </button>
+
+        }
+
+    </div>
+
+    @if (isLoading()) {
+
+    <section class="surface-card">
+
+        <app-loading title="Carregando agendamento" message="Consultando os dados da transferência.">
+        </app-loading>
+
     </section>
+
+    } @else if (operationError(); as error) {
+
+    <section class="surface-card">
+
+        <app-error-state [title]="error.title" [message]="error.detail" [showRetry]="canRetry()"
+            (retry)="reloadTransfer()">
+        </app-error-state>
+
+    </section>
+
+    } @else if (transfer(); as item) {
+
+    <section class="details-grid">
+
+        <article class="surface-card information-card">
+
+            <div class="information-header">
+
+                <h2>Dados do agendamento</h2>
+
+                <span class="schedule-badge">
+                    Agendamento registrado
+                </span>
+
+            </div>
+
+            <dl class="information-list">
+
+                <div class="information-item full-width">
+
+                    <dt>Identificador</dt>
+
+                    <dd class="identifier">
+                        {{ item.id }}
+                    </dd>
+
+                </div>
+
+                <div class="information-item">
+
+                    <dt>Conta de origem</dt>
+
+                    <dd class="account-number">
+                        {{ item.sourceAccount }}
+                    </dd>
+
+                </div>
+
+                <div class="information-item">
+
+                    <dt>Conta de destino</dt>
+
+                    <dd class="account-number">
+                        {{ item.destinationAccount }}
+                    </dd>
+
+                </div>
+
+                <div class="information-item">
+
+                    <dt>Data do agendamento</dt>
+
+                    <dd>
+                        {{ formatDate(item.scheduleDate) }}
+                    </dd>
+
+                </div>
+
+                <div class="information-item">
+
+                    <dt>Data da transferência</dt>
+
+                    <dd>
+                        {{ formatDate(item.transferDate) }}
+                    </dd>
+
+                </div>
+
+            </dl>
+
+        </article>
+
+        <aside class="surface-card financial-card">
+
+            <h2>Resumo financeiro</h2>
+
+            <dl class="financial-list">
+
+                <div class="financial-row">
+
+                    <dt>Valor da transferência</dt>
+
+                    <dd>
+                        {{ formatMoney(item.transferAmount) }}
+                    </dd>
+
+                </div>
+
+                <div class="financial-row">
+
+                    <dt>Taxa financeira</dt>
+
+                    <dd>
+                        {{ formatMoney(item.feeAmount) }}
+                    </dd>
+
+                </div>
+
+            </dl>
+
+            <mat-divider></mat-divider>
+
+            <div class="financial-total">
+
+                <span>Total agendado</span>
+
+                <strong>
+                    {{ formatMoney(item.totalAmount) }}
+                </strong>
+
+            </div>
+
+            <p class="financial-description">
+
+                Os valores apresentados correspondem
+                aos dados registrados no momento do
+                agendamento.
+
+            </p>
+
+            <a mat-flat-button routerLink="/transfers/schedule">
+
+                Novo agendamento
+
+            </a>
+
+        </aside>
+
+    </section>
+
+    <div class="information-notice">
+
+        <strong>Informação importante</strong>
+
+        <p>
+            Este registro representa um agendamento
+            financeiro. A aplicação não realiza a
+            movimentação efetiva de recursos entre contas.
+        </p>
+
+    </div>
+
+    }
 
 </section>

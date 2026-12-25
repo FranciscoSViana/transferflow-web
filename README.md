@@ -331,7 +331,7 @@ São realizadas validações de TypeScript, testes
 automatizados, build de produção, construção da
 imagem Docker e smoke tests HTTP.
 
-O workflow exige uma baseline mínima de 494 testes
+O workflow exige uma baseline mínima de 521 testes
 frontend aprovados.
 
 A validação local do workflow foi concluída.
@@ -348,11 +348,11 @@ Baseline homologada em 24/12/2026.
 
 | Indicador | Resultado |
 |-----------|-----------|
-| Testes frontend | 494 aprovados |
+| Testes frontend | 521 aprovados |
 | Suítes frontend | 26 |
 | Testes backend | 467 aprovados |
 | Suítes backend | 26 |
-| Total de testes | 961 |
+| Total de testes | 988 |
 | Total de suítes | 52 |
 | Testes reprovados | 0 |
 
@@ -360,12 +360,12 @@ Baseline homologada em 24/12/2026.
 
 | Indicador | Resultado |
 |-----------|-----------|
-| Bundle inicial | 393,62 kB |
-| Transferência inicial estimada | 103,72 kB |
+| Bundle inicial | 394,30 kB |
+| Transferência inicial estimada | 103,84 kB |
 | Limite de aviso | 500 kB |
 | Limite de erro | 1 MB |
 | Margem até o aviso | 106,38 kB |
-| Redução após otimização F03 | 38,22% |
+| Redução após otimização F03 | 38,11% |
 | Lazy loading | Preservado |
 
 ### Homologações complementares
@@ -452,3 +452,39 @@ Francisco Viana
 
 - GitHub: https://github.com/FranciscoSViana
 - LinkedIn: https://www.linkedin.com/in/franciscovianadev/
+
+<!-- E01-FINAL -->
+
+## Baseline final
+
+| Indicador | Resultado |
+|-----------|-----------|
+| Testes backend | 467 |
+| Testes frontend | 521 |
+| Total de testes | 988 |
+| Suites backend | 26 |
+| Suites frontend | 27 |
+| Total de suites | 53 |
+| Bundle inicial | 394,30 kB |
+| Bundle lazy de transferencias | 479,82 kB |
+
+O extrato possui apresentacao responsiva por
+cartoes em telas de ate 768 pixels.
+
+### Documentacao final
+
+- [Seguranca](docs/SECURITY.md)
+- [Entrega tecnica](docs/FINAL-DELIVERY.md)
+
+### Configuracao integrada
+
+Para execucao local nas portas 4200 e 4201,
+configure no backend:
+
+    TRANSFERFLOW_CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:4201
+
+O banco H2 e volatil. Nao reinicie o backend
+caso deseje preservar os agendamentos existentes.
+
+A aplicacao destina-se a avaliacao tecnica.
+Consulte SECURITY.md para os riscos residuais.

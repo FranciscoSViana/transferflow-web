@@ -23,7 +23,7 @@ env:
   CI: "true"
   TZ: America/Sao_Paulo
   NODE_VERSION: "24"
-  MINIMUM_TESTS: "494"
+  MINIMUM_TESTS: "521"
   FRONTEND_IMAGE: transferflow-web:ci
 
 jobs:

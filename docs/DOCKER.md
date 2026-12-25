@@ -127,7 +127,7 @@ docker network create transferflow-network
 Inicie o backend:
 
 ```bash
-docker run -d --name transferflow-api --network transferflow-network -e SPRING_PROFILES_ACTIVE=docker transferflow-api:local
+docker run -d --name transferflow-api --network transferflow-network -e SPRING_PROFILES_ACTIVE=docker -e TRANSFERFLOW_CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:4201 transferflow-api:local
 ```
 
 Inicie o frontend:
@@ -282,3 +282,26 @@ Não fazem parte da infraestrutura atual:
 - Deploy automatizado em nuvem.
 - Certificados TLS.
 - Persistência durável do banco.
+
+<!-- E01-FINAL -->
+
+## Configuracao CORS integrada
+
+A origem http://localhost:4201 deve estar
+explicitamente autorizada pelo backend.
+
+Variavel:
+
+    TRANSFERFLOW_CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:4201
+
+Nao utilizar wildcard para liberar origens
+indiscriminadamente.
+
+A imagem frontend posterior a F04 inclui
+as melhorias responsivas do extrato.
+
+Os comandos de criacao de containers destinam-se
+a ambientes novos.
+
+Nao remover ou reiniciar um backend existente
+sem considerar a perda dos dados H2.

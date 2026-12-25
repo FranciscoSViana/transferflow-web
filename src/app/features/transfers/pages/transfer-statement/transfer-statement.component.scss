@@ -3,11 +3,15 @@
     min-width: 0;
 }
 
-.statement-actions {
+.statement-actions,
+.statement-filters {
     display: flex;
-    justify-content: flex-end;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.statement-actions {
+    justify-content: flex-end;
     margin-bottom: 24px;
 }
 
@@ -18,32 +22,39 @@
     margin-bottom: 24px;
 }
 
-.summary-card {
+.summary-card,
+.mobile-transfer-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
     min-width: 0;
+    gap: 12px;
     padding: 20px;
     background: var(--tf-surface);
     border: 1px solid var(--tf-border);
     border-radius: var(--tf-radius-lg);
 }
 
-.summary-label {
+.summary-label,
+.sort-field label {
     color: var(--tf-text-secondary);
     font-size: 13px;
     font-weight: 600;
 }
 
-.summary-value {
+.summary-value,
+.mobile-transfer-amount {
     color: var(--tf-primary);
-    font-size: clamp(18px, 2vw, 25px);
     font-weight: 700;
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
 }
 
-.summary-description {
+.summary-value {
+    font-size: clamp(18px, 2vw, 25px);
+}
+
+.summary-description,
+.mobile-information-grid dt {
     color: var(--tf-text-secondary);
     font-size: 12px;
     line-height: 1.5;
@@ -52,10 +63,12 @@
 .summary-highlight {
     background: var(--tf-accent-light);
     border-color: var(--tf-accent);
+}
 
-    .summary-value {
-        color: var(--tf-accent);
-    }
+.summary-highlight .summary-value,
+.total-value,
+.mobile-total dd {
+    color: var(--tf-accent);
 }
 
 .statement-header {
@@ -76,10 +89,7 @@
 }
 
 .statement-filters {
-    display: flex;
     align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 16px;
 
     button {
         margin-top: 8px;
@@ -99,15 +109,9 @@
 }
 
 .table-container {
-    width: 100%;
     overflow-x: auto;
     border: 1px solid var(--tf-border);
     border-radius: var(--tf-radius-md);
-
-    &:focus-visible {
-        outline: 2px solid var(--tf-accent);
-        outline-offset: 3px;
-    }
 }
 
 table {
@@ -115,17 +119,19 @@ table {
     min-width: 1050px;
 }
 
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+    white-space: nowrap;
+}
+
 .mat-mdc-header-cell {
     background: var(--tf-background);
     color: var(--tf-primary);
     font-weight: 600;
-    white-space: nowrap;
 }
 
 .mat-mdc-cell {
-    padding-top: 14px;
-    padding-bottom: 14px;
-    white-space: nowrap;
+    padding-block: 14px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -136,11 +142,9 @@ table {
 .account-number {
     font-family: monospace;
     font-size: 14px;
-    letter-spacing: 0.3px;
 }
 
 .total-value {
-    color: var(--tf-accent);
     font-weight: 600;
 }
 
@@ -148,32 +152,132 @@ mat-paginator {
     margin-top: 16px;
 }
 
-@media (max-width: 1000px) {
+.mobile-sort-controls,
+.mobile-transfer-list {
+    display: none;
+    gap: 12px;
+}
 
+.mobile-sort-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 20px;
+}
+
+.sort-field,
+.mobile-card-heading,
+.mobile-financial-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.sort-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid var(--tf-border);
+    border-radius: var(--tf-radius-sm);
+    background: var(--tf-surface);
+    color: var(--tf-primary);
+    font: inherit;
+}
+
+.table-container:focus-visible,
+.sort-field select:focus-visible {
+    outline: 2px solid var(--tf-accent);
+    outline-offset: 3px;
+}
+
+.mobile-transfer-card {
+    padding: 16px;
+}
+
+.mobile-card-heading span,
+.mobile-financial-summary dt {
+    color: var(--tf-text-secondary);
+    font-size: 13px;
+}
+
+.mobile-transfer-amount {
+    font-size: 22px;
+}
+
+.mobile-information-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding-block: 12px;
+    border-block: 1px solid var(--tf-border);
+
+    dt {
+        margin-bottom: 6px;
+    }
+}
+
+.mobile-information-grid dd,
+.mobile-financial-summary dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.mobile-financial-summary {
+    margin: 0;
+
+    >div {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
+
+.mobile-total dd {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.mobile-details-link {
+    width: 100%;
+    min-height: 44px;
+}
+
+@media (max-width: 1000px) {
     .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
+@media (max-width: 768px) {
+    .table-container {
+        display: none;
+    }
+
+    .mobile-transfer-list,
+    .mobile-sort-controls {
+        display: grid;
+    }
+}
+
 @media (max-width: 600px) {
 
-    .statement-actions {
+    .statement-actions,
+    .statement-filters {
         flex-direction: column;
     }
 
-    .summary-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
+    .summary-grid,
+    .mobile-sort-controls {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .summary-card {
         padding: 16px;
-    }
-
-    .statement-filters {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
     }
 
     .search-field {
@@ -183,5 +287,11 @@ mat-paginator {
 
     .statement-filters button {
         margin-top: 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .mobile-information-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

@@ -195,3 +195,41 @@ executados em um navegador real.
 
 A validação visual responsiva final permanece
 prevista na fase I01.
+
+<!-- E01-FINAL -->
+
+## Baseline final I01/E01
+
+| Fase | Testes frontend |
+|------|-----------------|
+| F01 | 357 |
+| F02 | 398 |
+| F03 | 494 |
+| F04 | 494 |
+| I01 | 521 |
+
+A suite adicional de responsividade contempla
+27 testes automatizados.
+
+Cenarios cobertos:
+
+- Renderizacao dos cartoes.
+- Identificacao dos agendamentos.
+- Apresentacao de valores e datas.
+- Links de detalhes.
+- Ordenacao.
+- Pesquisa.
+- Paginacao.
+- Estados vazios.
+- Carregamento.
+- Erros.
+- Compartilhamento dos dados do extrato.
+
+Resultado consolidado:
+
+- Backend: 467 testes em 26 suites.
+- Frontend: 521 testes em 27 suites.
+- Total: 988 testes em 53 suites.
+
+Os testes de DOM nao substituem testes
+visuais completos em navegadores reais.

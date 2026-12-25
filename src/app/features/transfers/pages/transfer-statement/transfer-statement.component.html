@@ -24,9 +24,7 @@
         </button>
 
         <a mat-flat-button routerLink="/transfers/schedule">
-
             Novo agendamento
-
         </a>
 
     </div>
@@ -185,6 +183,81 @@
 
         } @else {
 
+        <div class="mobile-sort-controls">
+
+            <div class="sort-field">
+
+                <label for="mobile-sort-field">
+                    Ordenar por
+                </label>
+
+                <select id="mobile-sort-field" #mobileSortField [value]="sort().active" (change)="updateSort({
+                                    active: mobileSortField.value,
+                                    direction: sort().direction || 'desc'
+                                })">
+
+                    <option value="scheduleDate">
+                        Data do agendamento
+                    </option>
+
+                    <option value="transferDate">
+                        Data da transferência
+                    </option>
+
+                    <option value="transferAmount">
+                        Valor da transferência
+                    </option>
+
+                    <option value="feeAmount">
+                        Taxa financeira
+                    </option>
+
+                    <option value="totalAmount">
+                        Total agendado
+                    </option>
+
+                    <option value="sourceAccount">
+                        Conta de origem
+                    </option>
+
+                    <option value="destinationAccount">
+                        Conta de destino
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="sort-field">
+
+                <label for="mobile-sort-direction">
+                    Ordem
+                </label>
+
+                <select id="mobile-sort-direction" [value]="sort().direction" (change)="updateSort({
+                                    active: sort().active,
+                                    direction:
+                                        $any($event.target).value
+                                })">
+
+                    <option value="asc">
+                        Crescente
+                    </option>
+
+                    <option value="desc">
+                        Decrescente
+                    </option>
+
+                    <option value="">
+                        Ordem original
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
         <div class="table-container" tabindex="0" aria-label="Tabela de transferências agendadas">
 
             <table mat-table matSort [dataSource]="paginatedTransfers()" [matSortActive]="sort().active"
@@ -235,9 +308,7 @@
                     </th>
 
                     <td mat-cell *matCellDef="let transfer">
-
                         {{ formatMoney(transfer.transferAmount) }}
-
                     </td>
 
                 </ng-container>
@@ -251,9 +322,7 @@
                     </th>
 
                     <td mat-cell *matCellDef="let transfer">
-
                         {{ formatMoney(transfer.feeAmount) }}
-
                     </td>
 
                 </ng-container>
@@ -285,9 +354,7 @@
                     </th>
 
                     <td mat-cell *matCellDef="let transfer">
-
                         {{ formatDate(transfer.transferDate) }}
-
                     </td>
 
                 </ng-container>
@@ -301,9 +368,7 @@
                     </th>
 
                     <td mat-cell *matCellDef="let transfer">
-
                         {{ formatDate(transfer.scheduleDate) }}
-
                     </td>
 
                 </ng-container>
@@ -311,9 +376,7 @@
                 <ng-container matColumnDef="actions">
 
                     <th mat-header-cell *matHeaderCellDef>
-
                         Ações
-
                     </th>
 
                     <td mat-cell *matCellDef="let transfer">
@@ -348,9 +411,120 @@
 
         </div>
 
+        <section class="mobile-transfer-list" aria-label="Lista de transferências agendadas">
+
+            @for (
+            transfer of paginatedTransfers();
+            track transfer.id
+            ) {
+
+            <article class="mobile-transfer-card" [attr.data-transfer-id]="transfer.id">
+
+                <div class="mobile-card-heading">
+
+                    <span>
+                        Valor da transferência
+                    </span>
+
+                    <strong class="mobile-transfer-amount">
+
+                        {{ formatMoney(transfer.transferAmount) }}
+
+                    </strong>
+
+                </div>
+
+                <dl class="mobile-information-grid">
+
+                    <div>
+
+                        <dt>Conta de origem</dt>
+
+                        <dd class="account-number">
+                            {{ transfer.sourceAccount }}
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Conta de destino</dt>
+
+                        <dd class="account-number">
+                            {{ transfer.destinationAccount }}
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Transferência</dt>
+
+                        <dd>
+                            {{ formatDate(transfer.transferDate) }}
+                        </dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Agendamento</dt>
+
+                        <dd>
+                            {{ formatDate(transfer.scheduleDate) }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+                <dl class="mobile-financial-summary">
+
+                    <div>
+
+                        <dt>Taxa financeira</dt>
+
+                        <dd>
+                            {{ formatMoney(transfer.feeAmount) }}
+                        </dd>
+
+                    </div>
+
+                    <div class="mobile-total">
+
+                        <dt>Total agendado</dt>
+
+                        <dd>
+                            {{ formatMoney(transfer.totalAmount) }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+                <a mat-stroked-button class="mobile-details-link" [routerLink]="[
+                                        '/transfers',
+                                        transfer.id,
+                                        'details'
+                                    ]" [attr.aria-label]="
+                                        'Ver detalhes do agendamento ' +
+                                        transfer.id
+                                    ">
+
+                    Ver detalhes
+
+                </a>
+
+            </article>
+
+            }
+
+        </section>
+
         <mat-paginator aria-label="Paginação dos agendamentos" [length]="filteredTransfers().length"
             [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="pageSizeOptions"
             [showFirstLastButtons]="true" (page)="updatePage($event)">
+
         </mat-paginator>
 
         }

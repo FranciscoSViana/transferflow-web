@@ -66,7 +66,7 @@ flowchart TD
 | Runner | ubuntu-24.04 |
 | Node.js | 24 |
 | Fuso horário | America/Sao_Paulo |
-| Baseline mínima | 494 testes |
+| Baseline mínima | 521 testes |
 | Imagem CI | transferflow-web:ci |
 | Timeout por job | 20 minutos |
 
@@ -90,7 +90,7 @@ Responsável pelas verificações Angular:
 10. Publicação dos relatórios e build.
 
 A validação exige que todos os testes sejam aprovados
-e que a quantidade seja igual ou superior a 494.
+e que a quantidade seja igual ou superior a 521.
 
 ## 7. Job docker
 
@@ -234,3 +234,22 @@ da execução no runner GitHub Actions.
 
 Essas evoluções não são necessárias para
 o escopo atual da avaliação técnica.
+
+<!-- E01-FINAL -->
+
+## Baseline final E01
+
+A pipeline exige no minimo 521 testes aprovados.
+
+A baseline frontend possui 27 suites.
+
+O bundle inicial final homologado foi de
+394,30 kB, abaixo do limite de aviso de 500 kB.
+
+Os orcamentos Angular foram preservados.
+
+A auditoria npm foi realizada separadamente.
+Os riscos residuais estao registrados em SECURITY.md.
+
+A aprovacao da ultima revisao depende da
+execucao remota apos o commit final.

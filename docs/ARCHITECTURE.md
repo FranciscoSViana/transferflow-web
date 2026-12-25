@@ -299,3 +299,20 @@ Possíveis evoluções futuras:
 - HTTPS e infraestrutura de produção.
 
 Essas evoluções não integram o escopo atual.
+
+<!-- E01-FINAL -->
+
+## ADR-012 - Extrato responsivo
+
+O extrato utiliza tabela em telas maiores e
+cartoes individuais em telas de ate 768 pixels.
+
+As duas apresentacoes utilizam a mesma colecao
+paginada e os mesmos estados de pesquisa,
+ordenacao e carregamento.
+
+Nao existe duplicacao de chamadas HTTP para
+alimentar as diferentes apresentacoes.
+
+Foram adicionados 27 testes automatizados
+para validar os comportamentos do extrato mobile.

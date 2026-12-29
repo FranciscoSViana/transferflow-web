@@ -303,6 +303,287 @@ describe('TransferScheduleComponent', () => {
         transferDate: today,
       });
   });
+
+  // C01.6.B5.R2 - Cobertura complementar das mascaras
+
+  function dispatchMoneyBeforeInput(
+    inputType: string,
+    data: string | null,
+  ): InputEvent {
+    const input = inputFor('transferAmount');
+
+    const event = new InputEvent('beforeinput', {
+      bubbles: true,
+      cancelable: true,
+      inputType,
+      data,
+    });
+
+    input.dispatchEvent(event);
+
+    return event;
+  }
+
+  it.each(['a', '-', ',', '.'])(
+    'deve bloquear caractere monetario invalido %s',
+    (value) => {
+      const event = dispatchMoneyBeforeInput(
+        'insertText',
+        value,
+      );
+
+      expect(event.defaultPrevented).toBe(true);
+    },
+  );
+
+  it('deve permitir digitacao numerica no valor', () => {
+    const event = dispatchMoneyBeforeInput(
+      'insertText',
+      '7',
+    );
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('deve permitir exclusao de digito monetario', () => {
+    const event = dispatchMoneyBeforeInput(
+      'deleteContentBackward',
+      null,
+    );
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('deve preservar evento de entrada sem dados', () => {
+    const event = dispatchMoneyBeforeInput(
+      'insertText',
+      null,
+    );
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('deve aceitar evento de entrada convencional', () => {
+    const event = new Event('beforeinput', {
+      cancelable: true,
+    });
+
+    component.allowMoneyInput(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('deve limpar completamente o campo monetario', () => {
+    enterValue('transferAmount', '12345');
+
+    enterValue(
+      'transferAmount',
+      '',
+      'deleteContentBackward',
+    );
+
+    expect(inputFor('transferAmount').value).toBe('');
+
+    expect(
+      component.form.controls.transferAmount.value,
+    ).toBe('');
+
+    expect(
+      component.form.controls.transferAmount.invalid,
+    ).toBe(true);
+  });
+
+  it('deve invalidar valor monetario zerado', () => {
+    const input = enterValue(
+      'transferAmount',
+      '0',
+    );
+
+    expect(input.value).toBe('0,00');
+
+    expect(
+      component.form.controls.transferAmount.invalid,
+    ).toBe(true);
+  });
+
+  it('deve invalidar entrada monetaria nao numerica', () => {
+    enterValue(
+      'transferAmount',
+      'abc',
+    );
+
+    expect(
+      component.form.controls.transferAmount.invalid,
+    ).toBe(true);
+  });
+
+  it('deve aceitar colagem monetaria sem simbolo', () => {
+    pasteValue(
+      'transferAmount',
+      '2.345,67',
+    );
+
+    expect(
+      component.form.controls.transferAmount.value,
+    ).toBe('2.345,67');
+
+    expect(
+      component.form.controls.transferAmount.valid,
+    ).toBe(true);
+
+    expect(
+      component.form.controls.transferAmount.dirty,
+    ).toBe(true);
+  });
+
+  it('deve rejeitar colagem de valor zerado', () => {
+    enterValue(
+      'transferAmount',
+      '10000',
+    );
+
+    pasteValue(
+      'transferAmount',
+      '0,00',
+    );
+
+    expect(
+      component.form.controls.transferAmount.value,
+    ).toBe('100,00');
+
+    expect(
+      notificationService.warning,
+    ).toHaveBeenCalled();
+  });
+
+  it('deve rejeitar colagem monetaria vazia', () => {
+    enterValue(
+      'transferAmount',
+      '10000',
+    );
+
+    pasteValue('transferAmount', '');
+
+    expect(
+      component.form.controls.transferAmount.value,
+    ).toBe('100,00');
+
+    expect(
+      notificationService.warning,
+    ).toHaveBeenCalled();
+  });
+
+  it('deve invalidar conta com nove digitos', () => {
+    enterValue(
+      'destinationAccount',
+      '123456789',
+    );
+
+    expect(
+      component.form.controls.destinationAccount.invalid,
+    ).toBe(true);
+  });
+
+  it('deve preservar conta numerica valida', () => {
+    enterValue(
+      'destinationAccount',
+      '0000000002',
+    );
+
+    expect(
+      component.form.controls.destinationAccount.value,
+    ).toBe('0000000002');
+
+    expect(
+      component.form.controls.destinationAccount.valid,
+    ).toBe(true);
+  });
+
+  it('deve preservar conta apos colagem vazia', () => {
+    enterValue(
+      'sourceAccount',
+      '0000000001',
+    );
+
+    pasteValue('sourceAccount', '');
+
+    expect(
+      component.form.controls.sourceAccount.value,
+    ).toBe('0000000001');
+
+    expect(
+      notificationService.warning,
+    ).toHaveBeenCalled();
+  });
+
+  it('deve substituir apenas os digitos selecionados', () => {
+    const input = enterValue(
+      'sourceAccount',
+      '1234567890',
+    );
+
+    input.setSelectionRange(2, 5);
+
+    const event = new Event('paste', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    Object.defineProperty(event, 'clipboardData', {
+      value: {
+        getData: () => '999',
+      },
+    });
+
+    input.dispatchEvent(event);
+
+    expect(
+      component.form.controls.sourceAccount.value,
+    ).toBe('1299967890');
+
+    expect(input.selectionStart).toBe(5);
+
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('deve rejeitar colagem sem informacoes de clipboard', () => {
+    const input = inputFor('sourceAccount');
+
+    const event = new Event('paste', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    input.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+
+    expect(
+      notificationService.warning,
+    ).toHaveBeenCalled();
+  });
+
+  it('deve preservar valor apos evento sem clipboard', () => {
+    enterValue('transferAmount', '10000');
+
+    const input = inputFor('transferAmount');
+
+    const event = new Event('paste', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    input.dispatchEvent(event);
+
+    expect(
+      component.form.controls.transferAmount.value,
+    ).toBe('100,00');
+
+    expect(
+      notificationService.warning,
+    ).toHaveBeenCalled();
+  });
+
   function fillForm(): void {
 
     component.form.setValue({

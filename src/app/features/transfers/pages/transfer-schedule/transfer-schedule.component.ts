@@ -403,6 +403,224 @@ export class TransferScheduleComponent {
     });
   }
 
+  maskAccount(
+    event: Event,
+    field: 'sourceAccount' | 'destinationAccount',
+  ): void {
+
+    const input = event.currentTarget;
+
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const digits = input.value.replace(/\D/g, '');
+
+    if (digits.length > 10) {
+
+      input.value = '';
+
+      this.form.controls[field].setValue('');
+
+      this.notificationService.warning(
+        'Informe uma conta com exatamente 10 digitos.',
+      );
+
+      return;
+    }
+
+    if (input.value === digits) {
+      return;
+    }
+
+    const cursor = input.selectionStart ?? input.value.length;
+
+    const normalizedCursor = input.value
+      .slice(0, cursor)
+      .replace(/\D/g, '')
+      .length;
+
+    input.value = digits;
+
+    const control = this.form.controls[field];
+
+    if (control.value !== digits) {
+
+      control.setValue(digits, {
+        emitModelToViewChange: false,
+      });
+    }
+
+    input.setSelectionRange(
+      normalizedCursor,
+      normalizedCursor,
+    );
+  }
+
+  pasteAccount(
+    event: ClipboardEvent,
+    field: 'sourceAccount' | 'destinationAccount',
+  ): void {
+
+    event.preventDefault();
+
+    const input = event.currentTarget;
+
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const pasted = event.clipboardData
+      ?.getData('text/plain')
+      .trim() ?? '';
+
+    if (!/^\d+$/.test(pasted)) {
+
+      this.notificationService.warning(
+        'A conta deve conter somente numeros.',
+      );
+
+      return;
+    }
+
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+
+    const candidate =
+      input.value.slice(0, start) +
+      pasted +
+      input.value.slice(end);
+
+    if (!/^\d{1,10}$/.test(candidate)) {
+
+      this.notificationService.warning(
+        'A conta deve conter no maximo 10 digitos.',
+      );
+
+      return;
+    }
+
+    const control = this.form.controls[field];
+
+    control.markAsDirty();
+    control.setValue(candidate);
+
+    const cursor = start + pasted.length;
+
+    input.setSelectionRange(cursor, cursor);
+  }
+
+  allowMoneyInput(event: Event): void {
+
+    if (
+      event instanceof InputEvent &&
+      event.inputType === 'insertText' &&
+      event.data !== null &&
+      !/^\d+$/.test(event.data)
+    ) {
+      event.preventDefault();
+    }
+  }
+
+  maskTransferAmount(event: Event): void {
+
+    const input = event.currentTarget;
+
+    if (!(input instanceof HTMLInputElement)) {
+      return;
+    }
+
+    const value = input.value;
+
+    if (!/^[\d.,]*$/.test(value)) {
+      return;
+    }
+
+    const digits = value.replace(/\D/g, '');
+
+    if (!digits) {
+
+      this.form.controls.transferAmount.setValue('');
+      return;
+    }
+
+    const minorUnits = BigInt(digits);
+
+    if (
+      minorUnits === 0n &&
+      event instanceof InputEvent &&
+      event.inputType.startsWith('delete')
+    ) {
+      this.form.controls.transferAmount.setValue('');
+      return;
+    }
+
+    const normalized =
+      this.moneyService.fromMinorUnits(minorUnits);
+
+    const formatted = this.moneyService
+      .formatCurrency(normalized)
+      .slice('R$ '.length);
+
+    const control = this.form.controls.transferAmount;
+
+    input.value = formatted;
+
+    if (control.value !== formatted) {
+
+      control.setValue(formatted, {
+        emitModelToViewChange: false,
+      });
+    }
+
+    input.setSelectionRange(
+      formatted.length,
+      formatted.length,
+    );
+  }
+
+  pasteTransferAmount(event: ClipboardEvent): void {
+
+    event.preventDefault();
+
+    let pasted = event.clipboardData
+      ?.getData('text/plain')
+      .trim() ?? '';
+
+    if (pasted.startsWith('R$')) {
+      pasted = pasted.slice(2).trim();
+    }
+
+    try {
+
+      const normalized =
+        this.moneyService.parseBrazilian(pasted);
+
+      if (!this.moneyService.isValidTransferAmount(normalized)) {
+
+        this.notificationService.warning(
+          'Informe um valor monetario valido.',
+        );
+
+        return;
+      }
+
+      const formatted = this.moneyService
+        .formatCurrency(normalized)
+        .slice('R$ '.length);
+
+      const control = this.form.controls.transferAmount;
+
+      control.markAsDirty();
+      control.setValue(formatted);
+
+    } catch {
+
+      this.notificationService.warning(
+        'Informe um valor monetario valido.',
+      );
+    }
+  }
   formatMoney(value: string): string {
 
     return this.moneyService.formatCurrency(value);

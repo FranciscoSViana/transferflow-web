@@ -107,6 +107,202 @@ describe('TransferScheduleComponent', () => {
     info: vi.fn(),
   };
 
+  function inputFor(field: string): HTMLInputElement {
+
+    const element: HTMLElement = fixture.nativeElement;
+
+    const input = element.querySelector<HTMLInputElement>(
+      `input[formControlName="${field}"]`,
+    );
+
+    if (!input) {
+      throw new Error(`Input not found: ${field}`);
+    }
+
+    return input;
+  }
+
+  function enterValue(
+    field: string,
+    value: string,
+    inputType = 'insertText',
+  ): HTMLInputElement {
+
+    const input = inputFor(field);
+
+    input.value = value;
+
+    input.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        inputType,
+      }),
+    );
+
+    return input;
+  }
+
+  function pasteValue(field: string, value: string): void {
+
+    const input = inputFor(field);
+
+    input.setSelectionRange(0, input.value.length);
+
+    const event = new Event('paste', {
+      bubbles: true,
+      cancelable: true,
+    });
+
+    Object.defineProperty(event, 'clipboardData', {
+      value: {
+        getData: () => value,
+      },
+    });
+
+    input.dispatchEvent(event);
+  }
+
+  it.each([
+    'sourceAccount',
+    'destinationAccount',
+  ] as const)(
+    'deve filtrar caracteres invalidos da conta %s',
+    (field) => {
+
+      const input = enterValue(
+        field,
+        '00000A00001',
+      );
+
+      expect(input.value).toBe('0000000001');
+
+      expect(component.form.controls[field].value)
+        .toBe('0000000001');
+    },
+  );
+
+  it('deve limitar ambos os campos a dez caracteres', () => {
+
+    expect(inputFor('sourceAccount').maxLength).toBe(10);
+    expect(inputFor('destinationAccount').maxLength).toBe(10);
+  });
+
+  it('deve impedir valor de conta superior ao limite', () => {
+
+    enterValue('sourceAccount', '00000000001');
+
+    expect(component.form.controls.sourceAccount.value)
+      .toBe('');
+
+    expect(component.form.controls.sourceAccount.invalid)
+      .toBe(true);
+  });
+
+  it('deve aceitar colagem de conta com dez digitos', () => {
+
+    pasteValue('sourceAccount', '0000000001');
+
+    expect(component.form.controls.sourceAccount.value)
+      .toBe('0000000001');
+  });
+
+  it.each([
+    '00000000001',
+    '00000A00001',
+  ])(
+    'deve rejeitar colagem invalida da conta %s',
+    (value) => {
+
+      pasteValue('sourceAccount', value);
+
+      expect(component.form.controls.sourceAccount.value)
+        .toBe('');
+    },
+  );
+
+  it('deve formatar o valor durante a digitacao sequencial', () => {
+
+    const input = enterValue('transferAmount', '1');
+
+    expect(input.value).toBe('0,01');
+
+    enterValue('transferAmount', input.value + '2');
+
+    expect(input.value).toBe('0,12');
+
+    enterValue('transferAmount', input.value + '3');
+
+    expect(input.value).toBe('1,23');
+
+    enterValue('transferAmount', input.value + '4');
+
+    expect(input.value).toBe('12,34');
+  });
+
+  it.each([
+    ['1', '0,01'],
+    ['123456', '1.234,56'],
+    [
+      '9999999999999999999',
+      '99.999.999.999.999.999,99',
+    ],
+  ])(
+    'deve formatar imediatamente %s como %s',
+    (value, expected) => {
+
+      const input = enterValue('transferAmount', value);
+
+      expect(input.value).toBe(expected);
+
+      expect(component.form.controls.transferAmount.value)
+        .toBe(expected);
+    },
+  );
+
+  it('deve permitir limpar o valor monetario', () => {
+
+    enterValue('transferAmount', '1');
+
+    enterValue(
+      'transferAmount',
+      '0,0',
+      'deleteContentBackward',
+    );
+
+    expect(component.form.controls.transferAmount.value)
+      .toBe('');
+  });
+
+  it('deve preservar valor brasileiro colado', () => {
+
+    pasteValue('transferAmount', 'R$ 1.234,56');
+
+    expect(component.form.controls.transferAmount.value)
+      .toBe('1.234,56');
+  });
+
+  it('deve rejeitar colagem monetaria invalida', () => {
+
+    pasteValue('transferAmount', '1,234');
+
+    expect(component.form.controls.transferAmount.value)
+      .toBe('');
+  });
+
+  it('deve preservar o contrato decimal da simulacao', () => {
+
+    fillForm();
+
+    enterValue('transferAmount', '100000');
+
+    component.simulate();
+
+    expect(transferService.simulate)
+      .toHaveBeenCalledWith({
+        transferAmount: '1000.00',
+        transferDate: today,
+      });
+  });
   function fillForm(): void {
 
     component.form.setValue({

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "angular",
+  "installCommand": "npm ci --include=dev --ignore-scripts",
+  "buildCommand": "npm run build -- --configuration=production",
+  "outputDirectory": "dist/transferflow-web/browser",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://transferflow-api-mopg.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -25,8 +25,20 @@ export const apiErrorInterceptor:
         const apiErrorService: ApiErrorService =
             inject(ApiErrorService);
 
+        const configuredApiBaseUrl: string =
+            environment.apiBaseUrl;
+
+        let apiBaseEnd = configuredApiBaseUrl.length;
+
+        while (
+            apiBaseEnd > 0 &&
+            configuredApiBaseUrl.charAt(apiBaseEnd - 1) === '/'
+        ) {
+            apiBaseEnd--;
+        }
+
         const apiBaseUrl: string =
-            environment.apiBaseUrl.replace(/\/+$/, '');
+            configuredApiBaseUrl.slice(0, apiBaseEnd);
 
         const requestPath: string =
             request.url.split(/[?#]/, 1)[0];

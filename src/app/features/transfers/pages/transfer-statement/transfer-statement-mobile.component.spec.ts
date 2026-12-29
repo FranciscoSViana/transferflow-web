@@ -251,6 +251,21 @@ describe('TransferStatementComponent - apresentação mobile', () => {
         expect(
             root().querySelector('.table-container table'),
         ).not.toBeNull();
+
+        const tableContainer =
+            root().querySelector('.table-container');
+
+        expect(
+            tableContainer?.getAttribute('role'),
+        ).toBe('region');
+
+        expect(
+            tableContainer?.getAttribute('tabindex'),
+        ).toBe('0');
+
+        expect(
+            tableContainer?.getAttribute('aria-label'),
+        ).toBeTruthy();
     });
 
     it('deve identificar individualmente cada card', async () => {

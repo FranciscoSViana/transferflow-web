@@ -433,10 +433,20 @@ export class TransferScheduleComponent {
       return `${whole}%`;
     }
 
-    const decimal = remainder
+    const paddedDecimal = remainder
       .toString()
-      .padStart(fraction.length, '0')
-      .replace(/0+$/, '');
+      .padStart(fraction.length, '0');
+
+    let decimalEnd = paddedDecimal.length;
+
+    while (
+      decimalEnd > 0 &&
+      paddedDecimal.charAt(decimalEnd - 1) === '0'
+    ) {
+      decimalEnd--;
+    }
+
+    const decimal = paddedDecimal.slice(0, decimalEnd);
 
     return `${whole},${decimal}%`;
   }

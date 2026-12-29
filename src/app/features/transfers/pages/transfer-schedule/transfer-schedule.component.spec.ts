@@ -658,6 +658,9 @@ describe('TransferScheduleComponent', () => {
     ['0.047', '4,7%'],
     ['0.017', '1,7%'],
     ['0.000', '0%'],
+    ['0.025000', '2,5%'],
+    ['0.0001', '0,01%'],
+    ['1.000000', '100%'],
   ])(
     'deve formatar percentual %s como %s',
     (rate, expected) => {

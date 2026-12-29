@@ -53,7 +53,7 @@ export class MoneyService {
 
         return this.normalize(
             sanitizedValue
-                .replace(/\./g, '')
+                .replaceAll('.', '')
                 .replace(',', '.'),
         );
     }
@@ -130,10 +130,24 @@ export class MoneyService {
         const [integerPart, decimalPart] =
             normalized.split('.');
 
-        const formattedInteger = integerPart.replace(
-            /\B(?=(\d{3})+(?!\d))/g,
-            '.',
-        );
+        const firstGroupLength =
+            integerPart.length % 3 || 3;
+
+        const groups: string[] = [
+            integerPart.slice(0, firstGroupLength),
+        ];
+
+        for (
+            let offset = firstGroupLength;
+            offset < integerPart.length;
+            offset += 3
+        ) {
+            groups.push(
+                integerPart.slice(offset, offset + 3),
+            );
+        }
+
+        const formattedInteger = groups.join('.');
 
         return `R$ ${formattedInteger},${decimalPart}`;
     }

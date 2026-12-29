@@ -166,6 +166,20 @@ describe('MoneyService', () => {
             .toBe(0);
     });
 
+    it.each([
+        ['0.00', 'R$ 0,00'],
+        ['123.45', 'R$ 123,45'],
+        ['123456.78', 'R$ 123.456,78'],
+        ['1234567.89', 'R$ 1.234.567,89'],
+    ])(
+        'deve preservar o agrupamento monetario de %s',
+        (input: string, expected: string) => {
+
+            expect(service.formatCurrency(input))
+                .toBe(expected);
+        },
+    );
+
     it('deve formatar moeda brasileira', () => {
 
         expect(service.formatCurrency('1000.50'))
